@@ -1,0 +1,59 @@
+# Local documentation and credentials
+/docs/
+.env
+.env.*
+*.env
+*.env.*
+!.env.example
+!*.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+/secrets/
+
+# Browser sessions and private captures
+browser_profile*/
+browser-profile*/
+profiles/
+playwright/.auth/
+cookies*.json
+cookies*.txt
+storage_state*.json
+storageState*.json
+/screenshots/
+/attachments/
+
+# Runtime data and backups
+/data/
+/raw_data/
+/processed_data/
+/normalized_data/
+/output/
+/backups/
+/logs/
+*.log
+*.log.*
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Python and test artifacts
+__pycache__/
+*.py[cod]
+.venv/
+.conda/
+venv/
+.pytest_cache/
+.pytest_tmp/
+.coverage
+htmlcov/
+
+# macOS and Windows
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
