@@ -1,0 +1,33 @@
+{
+  "target": {
+    "name": "示例相机标准套装",
+    "model": "Demo-C1",
+    "sku": "demo-sku",
+    "shop": "示例店铺",
+    "region": "示例地区",
+    "bundle": {"Demo-C1 机身": 1, "Demo-L1 镜头": 1, "Demo-B1 电池": 2}
+  },
+  "quote": {
+    "source": "checkout",
+    "selection": {
+      "name": "示例相机标准套装",
+      "model": "Demo-C1",
+      "sku": "demo-sku",
+      "shop": "示例店铺",
+      "region": "示例地区",
+      "bundle": {"Demo-C1 机身": 1, "Demo-L1 镜头": 1, "Demo-B1 电池": 2}
+    },
+    "plus_active": true,
+    "in_stock": true,
+    "single_bundle": true,
+    "subtotal_fen": 100000,
+    "shipping_fen": 900,
+    "mandatory_fees_fen": 0,
+    "discounts": [
+      {"kind": "plus", "amount_fen": 5000, "applied": true, "attributable": true},
+      {"kind": "coupon", "amount_fen": 6000, "applied": true, "attributable": true},
+      {"kind": "coupon", "amount_fen": 3000, "applied": false}
+    ],
+    "payable_fen": 89900
+  }
+}

@@ -1,0 +1,7 @@
+app:
+  log_level: INFO
+
+flows:
+  verify_jd:
+    # 本机数据保存在被忽略的 data 目录。也可通过 --input 指定样本。
+    input_path: data/jd_checkout.json
