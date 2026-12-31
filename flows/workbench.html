@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PriceRadar · 京东查价</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#192939;font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+header{background:white;border-bottom:1px solid #dde4e7}main,nav{width:min(1000px,92%);margin:auto}
+nav,.row{display:flex;align-items:center;gap:12px}nav{height:72px}strong{font-size:21px;letter-spacing:-.7px}nav small{margin-left:auto}
+small,p,label{color:#596c79}h1{font-size:30px;margin:0 0 6px}h2{font-size:19px;margin:0 0 14px}
+section{background:white;border:1px solid #dce4e7;border-radius:18px;padding:28px;margin:22px 0}
+.hero{background:#103c40;color:white;position:relative;overflow:hidden;padding:36px;margin-top:32px}
+.hero:before{content:"";position:absolute;width:430px;height:430px;right:-75px;top:-170px;background:repeating-radial-gradient(circle,transparent 0 38px,#80dfce33 39px 40px),conic-gradient(from 240deg,transparent,#5ce0b755 70deg,transparent 71deg)}
+.hero>*{position:relative}.hero p{color:#cae3df;margin:0 0 22px}
+input,button{font:inherit;border-radius:9px;padding:12px 15px;border:1px solid #cfdadd;min-width:0}
+input{width:100%;color:#152e39;display:block}button{cursor:pointer;background:#086c60;color:white;border:0;font-weight:600;white-space:nowrap}
+button:hover{filter:brightness(1.09)}button:disabled{opacity:.55;cursor:wait}.hero button{background:#8cedc9;color:#123e38;padding-inline:25px}
+#msg{display:block;margin-top:14px;color:#d8fff0;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:2fr 1fr;gap:16px}label input{margin-top:6px}
+#choices{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}#choices button,.light{background:#e6f5f2;color:#076256}
+#confirm{margin-top:22px}a{color:#07675b;text-decoration:none}a:hover{text-decoration:underline}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}td,th{padding:13px 10px;border-bottom:1px solid #e6ebee;overflow-wrap:anywhere}th{background:#f6f8fa;color:#566977;font-weight:500}
+td:nth-child(3){font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}td:last-child{white-space:nowrap}
+#empty{text-align:center;padding:28px 0;color:#657984}.scroll{overflow:auto}.wide{grid-column:1/-1}
+@media(max-width:650px){section,.hero{padding:20px}.grid{grid-template-columns:1fr}.row{flex-wrap:wrap}.hero button{width:100%}nav small{font-size:11px}h1{font-size:24px}table{min-width:600px}}
+</style>
+<header><nav><svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="#087568" stroke-width="2.5"><circle cx="18" cy="18" r="15"/><circle cx="18" cy="18" r="8"/><path d="M18 18L31 5"/><circle cx="18" cy="18" r="2" fill="#087568"/></svg><strong>PriceRadar</strong><small>本机工作台　/　京东 Android</small></nav></header>
+<main>
+<section class="hero"><h1>京东商品查价</h1><p>解锁已连接的手机，输入关键词，在京东 App 中查看搜索结果。</p>
+<form class="row" id="search"><input aria-label="商品关键词" id="keyword" maxlength="100" required placeholder="输入品牌、型号或商品关键词"><button>在手机上搜索 ↗</button></form>
+<p style="margin:18px 0 8px">自动比价 · 按京东商品销量排序，取前五家可识别的不同店铺。匹配成功自动入库。</p>
+<form class="row" id="batch"><input id="target" aria-label="目标套餐" required maxlength="150" placeholder="如 标准版 或 标准版本，官方标配"><button>自动查五店</button></form>
+<output id="msg" role="status"></output></section>
+<section id="comparison" hidden><h2 id="batchTitle"></h2><div id="results"></div><button id="stop" class="light">本店结束后停止</button></section>
+<section id="detail" hidden><h2 id="query"></h2>
+<p>读取当前列表，点击店铺进入详情。打开套餐面板后，在手机上选好规格并关闭面板，再采集详情。采集期间请勿操作手机。</p>
+<button id="stores">读取商家列表</button> <button class="light" id="choose">打开套餐面板</button> <button id="collect">采集已选套餐与价格</button>
+<div id="offers" style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0"></div>
+<button class="light" id="scan">补充读取当前页金额</button><div id="choices"></div>
+<form id="save"><div class="grid">
+<label>京东店铺<input id="shop" maxlength="100" required placeholder="核对详情页店铺全名"></label>
+<label>已选套餐<input id="variant" maxlength="150" required placeholder="如 标准版 · 官方标配"></label>
+<label>商品名称<input id="title" required maxlength="200" placeholder="填写实际选定的型号、套装"></label>
+<label>页面价格（元）<input id="price" required type="number" min="0.01" step=".01" placeholder="点击候选或手动填写"></label>
+<label class="wide">京东商品编号或分享链接<input id="url" required maxlength="2048" placeholder="可粘贴京东分享文案中的商品链接"></label></div>
+<button id="confirm">确认商品并保存</button> <small>请核对链接、规格与价格属于同一商品</small></form></section>
+<section><h2>查询记录 <small id="count"></small></h2><div class="scroll"><table><thead><tr><th>商品与规格 ↗</th><th>店铺 / 套餐</th><th>页面价格</th><th>查询时间（本地）</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="empty">还没有记录。确认商品后，点击商品名称即可打开京东链接。</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+let token='',stop=false
+$('stop').onclick=()=>{stop=true;$('stop').textContent='正在完成当前店铺…'}
+$('batch').onsubmit=async e=>{
+ e.preventDefault()
+ const keyword=$('keyword').value.trim(),variant=$('target').value.trim()
+ if(!keyword||!variant){$('msg').textContent='请填写商品关键词和完整套餐';return}
+ if(token&&!confirm('开始比价将结束当前查询，继续吗？'))return
+ stop=false;$('detail').hidden=true;$('comparison').hidden=false;$('results').replaceChildren()
+ $('batchTitle').textContent=keyword+' · '+variant;$('stop').hidden=false;$('stop').textContent='本店结束后停止'
+ const inputs=[...document.querySelectorAll('input,button')].filter(x=>x.id!=='stop')
+ inputs.forEach(x=>x.disabled=true)
+ async function post(action,data){
+ const res=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+ const body=await res.json();if(!res.ok)throw Error(body.error||'查询失败');return body
+ }
+ let count=0,ok=0
+ try{
+ token=(await post('compare',{keyword,variant})).token
+ while(!stop){
+ $('msg').textContent='正在查找第 '+(count+1)+' 家店，请保持手机亮屏，勿操作手机…'
+ const {result:r,done,rows}=await post('next',{token});render(rows)
+ if(r){
+ count++;const p=document.createElement('p');p.textContent=r.rank+'　'+r.shop+'　'
+ if(r.fen){ok++;const a=document.createElement('a');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=r.variant+'　'+(r.label||'页面价')+' ¥'+(r.fen/100).toFixed(2)+' ↗';p.append(a)}
+ else p.append(document.createTextNode(r.reason))
+ $('results').append(p)}
+ if(done)break
+ }
+ $('msg').textContent=(stop?'已停止':'查询结束')+'，识别 '+count+' 家，已记录 '+ok+' 家。'
+ }catch(err){$('msg').textContent=err.message}
+ finally{inputs.forEach(x=>x.disabled=false);$('stop').hidden=true;token=''}
+}
+async function call(action,data,done){
+ const buttons=[...document.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true)
+ try{
+ const res=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,token})})
+ const body=await res.json();if(!res.ok)throw Error(body.error||'请求失败')
+ done(body)
+ }catch(e){$('msg').textContent=e.message;$('msg').scrollIntoView({block:'nearest'})}
+ finally{buttons.forEach(b=>b.disabled=false)}
+}
+function render(rows){
+ $('rows').replaceChildren();$('empty').hidden=!!rows.length;$('count').textContent=rows.length?'· 最近 '+rows.length+' 条':''
+ for(const r of rows){
+ const tr=$('rows').insertRow(),a=document.createElement('a');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=r.title+' ↗';tr.insertCell().append(a)
+ for(const v of [[r.shop,r.variant].filter(Boolean).join(" · ")||r.keyword,'¥'+(r.fen/100).toFixed(2),r.queried.slice(0,19).replace('T',' ')])tr.insertCell().textContent=v
+ }}
+$('search').onsubmit=e=>{
+ e.preventDefault();const keyword=$('keyword').value.trim();if(!keyword)return
+ if(token&&!confirm('重新搜索会清除当前未保存的信息，继续吗？'))return
+ $('detail').hidden=true;token='';$('msg').textContent='正在打开手机京东…'
+ call('search',{keyword},r=>{
+ token=r.token;$('offers').replaceChildren();$('save').reset();$('choices').replaceChildren();$('detail').hidden=false
+ $('query').textContent='确认商品 · '+keyword
+ $('msg').textContent=r.detected?'已打开商品列表，请在手机上选择商品。':'未确认搜索结果，请在手机京东核对关键词并手动完成搜索。'
+ })}
+function resetOffer(){
+ $('save').reset();$('choices').replaceChildren()
+}
+$('stores').onclick=()=>{
+ $('offers').replaceChildren();$('msg').textContent='正在识别当前可见的店铺…'
+ call('stores',{},r=>{
+ $('msg').textContent=r.stores.length?'点击店铺打开商品。也可以直接在手机上选择。':'当前未识别到店铺，请滑动列表后重试或手动进入商品。'
+ r.stores.forEach((item,index)=>{
+ const b=document.createElement('button');b.className='light';b.textContent=item.shop
+ b.onclick=()=>{resetOffer();call('open',{index},()=>{
+ $('offers').replaceChildren();$('msg').textContent='已进入详情，请核对商品并选择套餐。'
+ })};$('offers').append(b)
+ })
+ })}
+$('choose').onclick=()=>{resetOffer();call('choose',{},()=>{
+ $('msg').textContent='在手机上选择套餐，关闭面板后回到详情顶部，点击采集。'
+ })}
+$('collect').onclick=()=>{
+ resetOffer();$('msg').textContent='正在读取已选套餐并向下查找店铺和商品编号，预计 15–30 秒…'
+ call('collect',{},r=>{
+ for(const k of ['title','shop','variant','price'])$(k).value=r[k]
+ $('url').value=r.sku
+ $('msg').textContent='已读取 '+r.variant+' · ¥'+r.price+'。请核对店铺、套餐和编号，补齐空缺后再确认。'
+ })}
+$('scan').onclick=()=>{
+ $('msg').textContent='正在本机识别…';$('choices').replaceChildren()
+ call('scan',{},r=>{
+ if(r.sku&&!$('url').value)$('url').value=r.sku
+ $('msg').textContent=(r.prices.length?'请选择正确的页面价格。':'未识别到价格，可手动填写。')+(r.sku?'识别到编号 '+r.sku:'未识别到编号，请核对商品链接。')
+ for(const fen of r.prices){const b=document.createElement('button');b.textContent='¥'+(fen/100).toFixed(2);b.onclick=()=>$('price').value=(fen/100).toFixed(2);$('choices').append(b)}
+ })}
+$('save').onsubmit=e=>{
+ e.preventDefault();call('save',{title:$('title').value,url:$('url').value,price:$('price').value},r=>{
+ token='';$('detail').hidden=true;$('msg').textContent='已保存商品链接、价格和查询时间。';render(r.rows)
+ })}
+call('history',{},r=>render(r.rows))
+</script></html>

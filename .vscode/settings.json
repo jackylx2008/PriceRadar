@@ -1,0 +1,11 @@
+{
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
+    "code-runner.runInTerminal": true,
+    "code-runner.ignoreSelection": true,
+    "code-runner.respectShebang": false,
+    "code-runner.executorMapByGlob": {
+        "price-radar.py": "cd $dirWithoutTrailingSlash && ./.venv/bin/python -u $fullFileName"
+    },
+    "python-envs.defaultEnvManager": "ms-python.python:venv",
+    "python-envs.defaultPackageManager": "ms-python.python:pip"
+}
